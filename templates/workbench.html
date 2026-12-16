@@ -293,6 +293,8 @@
   <script id="redline-manifest" type="application/json">
   {
     "version": "1.0.0",
+    "mode": "edit",
+    "initialAssetId": "",
     "projectName": "redline-project",
     "projectRoot": "",
     "updatedAt": "",
@@ -706,6 +708,8 @@
           const parsed = JSON.parse(raw);
           return {
             version: parsed.version || '1.0.0',
+            mode: parsed.mode || 'edit',
+            initialAssetId: parsed.initialAssetId || '',
             projectName: parsed.projectName || 'redline-project',
             projectRoot: parsed.projectRoot || '',
             updatedAt: parsed.updatedAt || '',
@@ -713,7 +717,7 @@
             pendingRequests: Array.isArray(parsed.pendingRequests) ? parsed.pendingRequests : [],
           };
         } catch {
-          return { version: '1.0.0', projectName: 'redline-project', projectRoot: '', updatedAt: '', assets: [], pendingRequests: [] };
+          return { version: '1.0.0', mode: 'edit', initialAssetId: '', projectName: 'redline-project', projectRoot: '', updatedAt: '', assets: [], pendingRequests: [] };
         }
       }
 
@@ -1587,13 +1591,18 @@
       store.selectedId = id;
       renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
 
       const { asset, objectUrl, refUrl } = entry;
@@ -1687,13 +1696,18 @@
       }
       renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
       if (lastId) selectAsset(lastId);
     }
@@ -1711,13 +1725,18 @@
         await store.scanDirectory();
         renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
         showToast(`프로젝트 폴더 연결 완료 (${store.assetMap.size}개 에셋 발견)`);
       } catch (err) {
@@ -1730,13 +1749,18 @@
       await store.scanDirectory();
       renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
       showToast('프로젝트 에셋 목록을 갱신했습니다.');
     });
@@ -1781,13 +1805,18 @@
       store.syncManifestAssets();
       renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
     };
     document.getElementById('metaStatus').addEventListener('change', syncSelectedMeta);
@@ -1924,13 +1953,18 @@
         await store.writeProjectFile(['.redline', 'manifest.json'], JSON.stringify(store.manifest, null, 2));
         renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
 
         const agentCmd = `.redline/requests/${reqId}/request.json 과 composite.png 를 읽고 에셋을 수정/생성해줘.`;
@@ -2059,13 +2093,18 @@
 
     renderAssetList();
 
-    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
-    const firstId = store.assetMap.keys().next().value;
-    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
-      selectAsset(firstId);
+    if (store.manifest.mode === 'create') {
+      switchStageTab('2d');
+      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
+    } else {
+      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
+      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
+        selectAsset(targetId);
+      }
     }
   </script>
 </body>

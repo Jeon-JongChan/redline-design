@@ -17,8 +17,11 @@ license: MIT
 ## 호출 조건
 
 - 사용자가 `redline-design` 스킬을 명시적으로 호출할 때
-- 2D 에셋(스프라이트, 텍스처, UI, 컨셉아트) 또는 3D 모델(`.glb`, `.gltf`, `.obj`)의 형태·비율·디테일을 말로 설명하기 어렵고 시각적 피드백(빨간펜 마크업)이 필요할 때
-- 3D 모델의 정면·후면·측면·윗면 4면도를 뽑아 수정 지시를 받거나 Roblox/Unity용 포맷으로 내보내려 할 때
+- 사용자가 다음과 같은 디자인·에셋 작업을 요청할 때:
+  - *"디자인 다듬고 싶어"*, *"형태 좀 고치고 싶어"*
+  - *"캐릭터나 에셋 수정/교체하고 싶어"*
+  - *"월드/맵/프랍 만들고 싶어"*
+- 2D 에셋(스프라이트, 텍스처, UI, 컨셉아트) 또는 3D 모델(`.glb`, `.gltf`, `.obj`)을 텍스트 프롬프트만으로 설명하기 어렵고 시각적 피드백(빨간펜 마크업)이 필요할 때
 
 ## 프로젝트 내 표준 경로 규약
 
@@ -49,13 +52,22 @@ flowchart LR
     E --> G[5. manifest.json 상태 갱신 & 필요 시 Blender 고도화 / 엔진 내보내기]
 ```
 
-### 1단계: 워크벤치 생성 또는 갱신
+### 1단계: 의도 판별 및 워크벤치 생성 (필수 규칙)
 
-1. 대상 프로젝트에서 2D(`.png`, `.jpg`, `.jpeg`, `.webp`) 및 3D(`.glb`, `.gltf`, `.obj`) 에셋을 스캔합니다. (`.git`, `node_modules`, `.redline`, `Library`, `Temp` 제외)
-2. 이 스킬 저장소의 `templates/workbench.html`을 대상 프로젝트의 `.redline/workbench.html`로 복사합니다.
-3. 스캔한 에셋 목록과 `projectRoot`(프로젝트 루트 절대 경로)를 아래 스키마에 맞춰 `.redline/manifest.json`에 기록합니다.
-4. `.redline/workbench.html` 내부의 `<script id="redline-manifest" type="application/json">` 블록에도 동일한 매니페스트를 주입하되, **사용자가 폴더를 따로 열지 않고 HTML만 더블클릭해도 2D/3D 에셋과 4면도가 즉시 로드되도록** 각 에셋(권장 5MB 이하)에 Base64 `dataUrl`을 함께 주입합니다. (`manifest.json` 파일에는 `dataUrl`을 저장하지 않아 경량 상태를 유지합니다.)
-5. 사용자에게 `.redline/workbench.html`을 브라우저에서 바로 열어 확인하도록 안내합니다. (프로젝트 폴더 직접 저장까지 원할 때만 상단 **"프로젝트 폴더 열기"**로 폴더를 연결합니다.)
+사용자의 요청이 **신규 생성**인지 **기존 에셋 수정/교체**인지 먼저 판별하고, 반드시 `templates/workbench.html`을 기반으로 대상 프로젝트의 `.redline/workbench.html`을 생성합니다.
+
+#### A. 신규 생성 모드 (`mode: "create"`) — 새 캐릭터/프랍/월드 컨셉을 처음부터 만들 때
+- 기존 에셋을 억지로 연결할 필요 없이 `templates/workbench.html`을 `.redline/workbench.html`로 복사하고, `redline-manifest`에 `"mode": "create"`와 `"projectRoot"`만 채워 빈 캔버스에서 바로 스케치할 수 있게 제공합니다.
+
+#### B. 수정 · 다듬기 · 교체 모드 (`mode: "edit"`) — 기존 캐릭터/에셋/월드를 수정·교체할 때
+1. **기존 에셋 확보(필수)**: 대상 프로젝트에서 수정/교체할 기존 2D(`.png`, `.jpg`, `.webp`) 및 3D(`.glb`, `.gltf`, `.obj`) 에셋을 먼저 찾습니다.
+   - 만약 기존 에셋이 아직 코드(예: Three.js/Roblox/Unity 스크립트 절차적 모델)나 엔진 내부에만 존재해 독립 파일이 없다면, **에이전트가 먼저 현재 상태를 `.obj`/`.glb`/`.png` 파일로 추출·생성**해 두어야 합니다.
+2. **템플릿 기반 자동 연결(필수)**: `templates/workbench.html`을 기반으로 `.redline/workbench.html`을 생성하고, `<script id="redline-manifest" type="application/json">` 블록에 아래 항목을 **모두 자동으로 주입**합니다:
+   - `"mode": "edit"`, `"projectRoot"`(프로젝트 절대 경로), `"initialAssetId"`(사용자가 수정하려는 핵심 대상 에셋 ID)
+   - 스캔·확보한 에셋 목록(`assets[]`)과 레퍼런스 매칭(`referencePath`)
+   - 사용자가 폴더를 따로 열지 않고 HTML만 열어도 즉시 2D/3D 뷰어와 자동 4면도가 동작하도록 각 에셋(권장 5MB 이하)의 Base64 `dataUrl`
+3. **경량 매니페스트 저장**: `dataUrl`을 제외한 메타데이터를 `.redline/manifest.json`에 저장합니다.
+4. 사용자에게 `.redline/workbench.html` 경로를 안내해 **열자마자 기존 에셋 위에 바로 빨간펜을 그을 수 있도록** 합니다.
 
 ### 2단계: 사용자 마크업 요청 처리
 
