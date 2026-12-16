@@ -387,9 +387,13 @@
         <div class="form-group">
           <label>목표 게임 엔진</label>
           <select id="metaTargetEngine">
-            <option value="roblox">Roblox</option>
             <option value="unity">Unity</option>
-            <option value="general">범용</option>
+            <option value="unreal">Unreal Engine</option>
+            <option value="godot">Godot 4</option>
+            <option value="roblox">Roblox Studio</option>
+            <option value="webgl">Three.js / Babylon.js / WebGL</option>
+            <option value="blender">Blender / DCC</option>
+            <option value="general">범용 (General)</option>
           </select>
         </div>
       </div>
@@ -541,23 +545,30 @@
         </div>
       </div>
 
-      <!-- 게임 엔진 내보내기 -->
+      <!-- 게임 엔진 / DCC 내보내기 -->
       <div class="section">
-        <div class="section-title"><span>게임 엔진 내보내기 (Roblox / Unity)</span></div>
+        <div class="section-title"><span>게임 엔진 &amp; DCC 내보내기</span></div>
         <div class="form-group">
-          <label>대상 엔진 프리셋</label>
+          <label>대상 엔진 / 파이프라인 프리셋</label>
           <select id="exportEngine">
-            <option value="roblox">Roblox Studio (GLB 권장 · Y-Up)</option>
-            <option value="unity">Unity Engine (GLB / GLTF / OBJ)</option>
+            <option value="unity">Unity (GLB / GLTF / OBJ · 1m · Z반전)</option>
+            <option value="unreal">Unreal Engine 5 (GLB / OBJ · 1m=100cm)</option>
+            <option value="godot">Godot 4 (GLB 네이티브 · 1m · Y-Up)</option>
+            <option value="roblox">Roblox Studio (GLB 권장 · Y-Up / Stud)</option>
+            <option value="webgl">Three.js / Babylon.js / WebGL (GLB)</option>
+            <option value="blender">Blender / DCC 연계 (GLB / OBJ · 피벗 유지)</option>
+            <option value="generic">3D 프린트 / CAD / 범용 (STL / OBJ / GLB)</option>
           </select>
+          <div id="exportEngineHint" class="hint" style="margin-top:4px;"></div>
         </div>
         <div class="row-2 form-group">
           <div>
             <label>3D 포맷</label>
             <select id="export3DFormat">
-              <option value="glb">.glb (권장)</option>
-              <option value="gltf">.gltf</option>
-              <option value="obj">.obj</option>
+              <option value="glb">.glb (바이너리 glTF · 권장)</option>
+              <option value="gltf">.gltf (JSON glTF)</option>
+              <option value="obj">.obj (Wavefront OBJ)</option>
+              <option value="stl">.stl (Binary STL)</option>
             </select>
           </div>
           <div>
@@ -574,41 +585,57 @@
               <option value="keep">원본 유지</option>
             </select>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:6px;">
-            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-bottom:6px;">
+          <div style="display:flex;flex-direction:column;justify-content:flex-end;gap:4px;">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
               <input id="exportFlipZ" type="checkbox" style="width:auto;" />
-              <span>Z축 반전 (Unity)</span>
+              <span>Z축 반전 (Flip Z)</span>
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin:0;">
+              <input id="exportZUp" type="checkbox" style="width:auto;" />
+              <span>Y-Up → Z-Up 변환</span>
             </label>
           </div>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <button id="btnRobloxStudScale" style="font-size:11px;padding:4px 8px;">1m→Stud(3.57)</button>
-          <button id="btnExport3D" class="secondary" style="flex:1;justify-content:center;">3D 모델 내보내기</button>
+        <div style="display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap;">
+          <button id="btnScale1m" style="font-size:11px;padding:3px 7px;">1m (1.0)</button>
+          <button id="btnScaleUnreal" style="font-size:11px;padding:3px 7px;">UE 100cm</button>
+          <button id="btnRobloxStudScale" style="font-size:11px;padding:3px 7px;">Roblox Stud(3.57)</button>
         </div>
+        <button id="btnExport3D" class="secondary" style="width:100%;justify-content:center;margin-bottom:10px;">3D 모델 내보내기</button>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;" />
 
         <div class="row-2 form-group">
           <div>
-            <label>2D PNG 크기</label>
+            <label>2D 포맷</label>
+            <select id="export2DFormat">
+              <option value="png">.png (무손실 알파)</option>
+              <option value="webp">.webp (경량 텍스처)</option>
+            </select>
+          </div>
+          <div>
+            <label>2D 해상도 (PoT)</label>
             <select id="export2DSize">
               <option value="orig">원본 크기</option>
+              <option value="64">64 × 64</option>
+              <option value="128">128 × 128</option>
               <option value="256">256 × 256</option>
               <option value="512">512 × 512</option>
               <option value="1024">1024 × 1024</option>
               <option value="2048">2048 × 2048</option>
-            </select>
-          </div>
-          <div>
-            <label>2D 레이어</label>
-            <select id="export2DLayer">
-              <option value="composite">배경 + 빨간펜</option>
-              <option value="bg">배경만</option>
-              <option value="markup">빨간펜만</option>
+              <option value="4096">4096 × 4096</option>
             </select>
           </div>
         </div>
-        <button id="btnExport2D" class="secondary" style="width:100%;justify-content:center;">2D PNG 내보내기</button>
+        <div class="form-group">
+          <label>2D 레이어</label>
+          <select id="export2DLayer">
+            <option value="composite">배경 + 빨간펜 합성</option>
+            <option value="bg">배경(원본)만</option>
+            <option value="markup">빨간펜 주석만 (투명 마스크)</option>
+          </select>
+        </div>
+        <button id="btnExport2D" class="secondary" style="width:100%;justify-content:center;">2D 텍스처 / 이미지 내보내기</button>
       </div>
     </aside>
   </main>
@@ -622,6 +649,7 @@
     import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
     import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+    import { STLExporter } from 'three/addons/exporters/STLExporter.js';
 
     /**
      * 알림 토스트를 일정 시간 표시하는 유틸리티 함수
@@ -1145,11 +1173,12 @@
       }
 
       /**
-       * 지정 모드(composite/bg/markup)와 크기로 PNG Blob을 생성하는 메서드
+       * 지정 모드(composite/bg/markup), 크기, 이미지 포맷(png/webp)으로 2D Blob을 생성하는 메서드
        * @param {'composite'|'bg'|'markup'} layerMode 내보낼 레이어 조합
-       * @param {'orig'|number} targetSize 리사이즈 크기
+       * @param {'orig'|number|string} targetSize 리사이즈 크기
+       * @param {'png'|'webp'} imgFormat 출력 이미지 포맷
        */
-      async exportPngBlob(layerMode = 'composite', targetSize = 'orig') {
+      async exportPngBlob(layerMode = 'composite', targetSize = 'orig', imgFormat = 'png') {
         const out = document.createElement('canvas');
         const w = targetSize === 'orig' ? this.bgCanvas.width : Number(targetSize);
         const h = targetSize === 'orig' ? this.bgCanvas.height : Number(targetSize);
@@ -1162,7 +1191,8 @@
         if (layerMode === 'composite' || layerMode === 'markup') {
           octx.drawImage(this.drawCanvas, 0, 0, w, h);
         }
-        return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
+        const mime = imgFormat === 'webp' ? 'image/webp' : 'image/png';
+        return new Promise((resolve) => out.toBlob(resolve, mime, 0.95));
       }
     }
 
@@ -1356,23 +1386,26 @@
       }
 
       /**
-       * Roblox / Unity 내보내기 옵션(스케일, 피벗, Z축 반전)을 복제 모델에 적용해 Blob을 생성하는 메서드
-       * @param {{format:'glb'|'gltf'|'obj', scale:number, pivot:'bottom-center'|'center'|'keep', flipZ:boolean}} opts
+       * 게임 엔진/DCC 내보내기 옵션(스케일, 피벗, Z축 반전, Y-Up→Z-Up 회전)을 복제 모델에 적용해 Blob을 생성하는 메서드
+       * @param {{format:'glb'|'gltf'|'obj'|'stl', scale:number, pivot:'bottom-center'|'center'|'keep', flipZ:boolean, zUp?:boolean}} opts
        */
       async exportModel(opts) {
         if (!this.currentModel) throw new Error('내보낼 3D 모델이 로드되지 않았습니다.');
         const clone = this.currentModel.clone(true);
 
-        // 스케일 및 Unity 전방축 보정(Z 반전) 적용
+        // 스케일, 전방축 Z 반전, Z-Up 좌표계 변환 적용
         const s = Number(opts.scale) || 1.0;
         clone.scale.set(s, s, opts.flipZ ? -s : s);
+        if (opts.zUp) {
+          clone.rotation.x = Math.PI / 2;
+        }
         clone.updateMatrixWorld(true);
 
         if (opts.pivot !== 'keep') {
           const box = new THREE.Box3().setFromObject(clone);
           const center = box.getCenter(new THREE.Vector3());
           if (opts.pivot === 'bottom-center') {
-            clone.position.set(-center.x, -box.min.y, -center.z);
+            clone.position.set(-center.x, opts.zUp ? -center.y : -box.min.y, opts.zUp ? -box.min.z : -center.z);
           } else if (opts.pivot === 'center') {
             clone.position.set(-center.x, -center.y, -center.z);
           }
@@ -1383,6 +1416,12 @@
           const exporter = new OBJExporter();
           const objText = exporter.parse(clone);
           return new Blob([objText], { type: 'text/plain;charset=utf-8' });
+        }
+
+        if (opts.format === 'stl') {
+          const exporter = new STLExporter();
+          const stlBuf = exporter.parse(clone, { binary: true });
+          return new Blob([stlBuf], { type: 'application/octet-stream' });
         }
 
         const exporter = new GLTFExporter();
@@ -1962,18 +2001,67 @@
       }
     });
 
-    // --- 게임 엔진 내보내기 (Roblox / Unity) ---
-    document.getElementById('exportEngine').addEventListener('change', (e) => {
-      const isUnity = e.target.value === 'unity';
-      document.getElementById('exportFlipZ').checked = isUnity;
-      document.getElementById('exportScale').value = '1.0';
-      document.getElementById('export3DFormat').value = 'glb';
-    });
+    // --- 게임 엔진 / DCC 내보내기 프리셋 (단일 중앙 설정) ---
+    const ENGINE_PRESETS = {
+      unity: {
+        format: 'glb', scale: '1.0', pivot: 'bottom-center', flipZ: true, zUp: false,
+        hint: 'Unity: glTFast / 표준 임포터용 .glb 권장 (1 unit = 1m, Z 반전 적용)',
+      },
+      unreal: {
+        format: 'glb', scale: '100.0', pivot: 'bottom-center', flipZ: false, zUp: false,
+        hint: 'Unreal Engine 5: Interchange glTF 임포터용 1m=100cm 스케일 적용 (.obj 사용 시 Z-Up 체크)',
+      },
+      godot: {
+        format: 'glb', scale: '1.0', pivot: 'bottom-center', flipZ: false, zUp: false,
+        hint: 'Godot 4: .glb 네이티브 1급 지원 (1m, Y-Up, Forward -Z)',
+      },
+      roblox: {
+        format: 'glb', scale: '1.0', pivot: 'bottom-center', flipZ: false, zUp: false,
+        hint: 'Roblox Studio: Import 3D(.glb) 권장 · Stud 환산이 필요하면 [Roblox Stud(3.57)] 클릭',
+      },
+      webgl: {
+        format: 'glb', scale: '1.0', pivot: 'bottom-center', flipZ: false, zUp: false,
+        hint: 'Three.js / Babylon.js / PlayCanvas: 경량 바이너리 .glb 권장',
+      },
+      blender: {
+        format: 'glb', scale: '1.0', pivot: 'keep', flipZ: false, zUp: false,
+        hint: 'Blender / DCC: 원본 피벗 유지 · .fbx 변환·리토폴로지·UV 고도화 연계용',
+      },
+      generic: {
+        format: 'stl', scale: '1.0', pivot: 'bottom-center', flipZ: false, zUp: true,
+        hint: '3D 프린트 / CAD / 범용: Z-Up Binary .stl 또는 .obj 내보내기',
+      },
+    };
 
+    /**
+     * 선택한 게임 엔진/DCC 프리셋 값을 내보내기 폼과 안내 문구에 반영하는 함수
+     */
+    function applyEnginePreset(engineKey) {
+      const p = ENGINE_PRESETS[engineKey] || ENGINE_PRESETS.unity;
+      document.getElementById('export3DFormat').value = p.format;
+      document.getElementById('exportScale').value = p.scale;
+      document.getElementById('exportPivot').value = p.pivot;
+      document.getElementById('exportFlipZ').checked = p.flipZ;
+      document.getElementById('exportZUp').checked = p.zUp;
+      document.getElementById('exportEngineHint').textContent = p.hint;
+    }
+
+    document.getElementById('exportEngine').addEventListener('change', (e) => applyEnginePreset(e.target.value));
+    applyEnginePreset(document.getElementById('exportEngine').value);
+
+    document.getElementById('btnScale1m').addEventListener('click', () => {
+      document.getElementById('exportScale').value = '1.0';
+      showToast('표준 미터 스케일(1.0)을 적용했습니다.');
+    });
+    document.getElementById('btnScaleUnreal').addEventListener('click', () => {
+      document.getElementById('exportEngine').value = 'unreal';
+      applyEnginePreset('unreal');
+      showToast('Unreal Engine cm 스케일(100.0)을 적용했습니다.');
+    });
     document.getElementById('btnRobloxStudScale').addEventListener('click', () => {
       document.getElementById('exportEngine').value = 'roblox';
+      applyEnginePreset('roblox');
       document.getElementById('exportScale').value = '3.57';
-      document.getElementById('exportFlipZ').checked = false;
       showToast('Roblox Stud 배율(1m ≈ 3.57 Studs)을 적용했습니다.');
     });
 
@@ -1986,6 +2074,7 @@
           scale: document.getElementById('exportScale').value,
           pivot: document.getElementById('exportPivot').value,
           flipZ: document.getElementById('exportFlipZ').checked,
+          zUp: document.getElementById('exportZUp').checked,
         });
         const baseName = slugify(store.getSelected()?.asset?.name || 'model');
         const fileName = `${baseName}_${engine}.${format}`;
@@ -2004,15 +2093,16 @@
     document.getElementById('btnExport2D').addEventListener('click', async () => {
       const size = document.getElementById('export2DSize').value;
       const layer = document.getElementById('export2DLayer').value;
-      const blob = await canvasCtrl.exportPngBlob(layer, size);
+      const fmt = document.getElementById('export2DFormat').value;
+      const blob = await canvasCtrl.exportPngBlob(layer, size, fmt);
       const baseName = slugify(store.getSelected()?.asset?.name || 'redline_2d');
-      const fileName = `${baseName}_${layer}_${size}.png`;
+      const fileName = `${baseName}_${layer}_${size}.${fmt}`;
       const saved = await store.writeProjectFile(['.redline', 'exports', fileName], blob);
       if (saved) {
-        showToast(`2D PNG 저장 완료: ${saved}`);
+        showToast(`2D ${fmt.toUpperCase()} 저장 완료: ${saved}`);
       } else {
         downloadBlob(blob, fileName);
-        showToast(`2D PNG 다운로드: ${fileName}`);
+        showToast(`2D ${fmt.toUpperCase()} 다운로드: ${fileName}`);
       }
     });
 
