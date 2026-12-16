@@ -143,6 +143,8 @@
       background: #0a0c10;
       overflow: hidden;
       position: relative;
+      min-width: 0;
+      min-height: 0;
     }
     .stage-tabs {
       display: flex;
@@ -203,8 +205,9 @@
     .viewer-3d-grid {
       flex: 1;
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
       gap: 12px;
+      min-width: 0;
       min-height: 0;
     }
     .three-box, .orthosheet-box {
@@ -215,6 +218,8 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      min-width: 0;
+      min-height: 0;
     }
     .pane-header {
       padding: 8px 10px;
@@ -226,7 +231,8 @@
       font-size: 12px;
       font-weight: 600;
     }
-    #threeContainer { flex: 1; width: 100%; min-height: 280px; }
+    #threeContainer { position: relative; flex: 1; width: 100%; min-width: 0; min-height: 280px; overflow: hidden; }
+    #threeContainer canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; display: block; }
     .ortho-preview {
       flex: 1;
       display: flex;
@@ -1197,6 +1203,9 @@
 
         this.resize();
         window.addEventListener('resize', () => this.resize());
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(() => this.resize()).observe(this.container);
+        }
         this.animate();
       }
 
@@ -1591,20 +1600,6 @@
       store.selectedId = id;
       renderAssetList();
 
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
-
       const { asset, objectUrl, refUrl } = entry;
       document.getElementById('metaStatus').value = asset.status || 'draft';
       document.getElementById('metaBlendPath').value = asset.blender?.blend_path || '';
@@ -1695,20 +1690,6 @@
         lastId = id;
       }
       renderAssetList();
-
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
       if (lastId) selectAsset(lastId);
     }
 
@@ -1724,20 +1705,6 @@
         document.getElementById('folderStatus').textContent = `연결됨: ${store.dirHandle.name}`;
         await store.scanDirectory();
         renderAssetList();
-
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
         showToast(`프로젝트 폴더 연결 완료 (${store.assetMap.size}개 에셋 발견)`);
       } catch (err) {
         if (err.name !== 'AbortError') showToast(`폴더 열기 오류: ${err.message}`);
@@ -1748,20 +1715,6 @@
       if (!store.dirHandle) return showToast('먼저 프로젝트 폴더를 열어주세요.');
       await store.scanDirectory();
       renderAssetList();
-
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
       showToast('프로젝트 에셋 목록을 갱신했습니다.');
     });
 
@@ -1804,20 +1757,6 @@
       sel.asset.blender.target_engine = document.getElementById('metaTargetEngine').value;
       store.syncManifestAssets();
       renderAssetList();
-
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
     };
     document.getElementById('metaStatus').addEventListener('change', syncSelectedMeta);
     document.getElementById('metaBlendPath').addEventListener('change', syncSelectedMeta);
@@ -1953,20 +1892,6 @@
         await store.writeProjectFile(['.redline', 'manifest.json'], JSON.stringify(store.manifest, null, 2));
         renderAssetList();
 
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
-    if (store.manifest.projectRoot) {
-      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
-    }
-    if (store.manifest.mode === 'create') {
-      switchStageTab('2d');
-      document.getElementById('stageStatus').textContent = '신규 생성 모드 — 빈 캔버스에 자유롭게 스케치하세요.';
-    } else {
-      const targetId = store.manifest.initialAssetId || store.assetMap.keys().next().value;
-      if (targetId && store.assetMap.get(targetId)?.objectUrl) {
-        selectAsset(targetId);
-      }
-    }
-
         const agentCmd = `.redline/requests/${reqId}/request.json 과 composite.png 를 읽고 에셋을 수정/생성해줘.`;
         navigator.clipboard?.writeText(agentCmd).catch(() => {});
         box.innerHTML = `<b>저장 완료:</b> <code>.redline/requests/${reqId}/</code><br/><br/>에이전트 지시문(복사됨):<br/><code>${agentCmd}</code>`;
@@ -2093,7 +2018,7 @@
 
     renderAssetList();
 
-    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성
+    // 에이전트가 주입한 projectRoot 및 mode(create/edit)에 따라 초기 화면을 자동 구성 (파일 끝 1회만 실행)
     if (store.manifest.projectRoot) {
       document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
     }
