@@ -53,8 +53,9 @@ flowchart LR
 
 1. 대상 프로젝트에서 2D(`.png`, `.jpg`, `.jpeg`, `.webp`) 및 3D(`.glb`, `.gltf`, `.obj`) 에셋을 스캔합니다. (`.git`, `node_modules`, `.redline`, `Library`, `Temp` 제외)
 2. 이 스킬 저장소의 `templates/workbench.html`을 대상 프로젝트의 `.redline/workbench.html`로 복사합니다.
-3. 스캔한 에셋 목록을 아래 스키마에 맞춰 `.redline/manifest.json`에 기록하고, `.redline/workbench.html` 내부의 `<script id="redline-manifest" type="application/json">` 블록에도 동일하게 주입합니다.
-4. 사용자에게 `.redline/workbench.html`을 **Chrome 또는 Edge**에서 열고 상단 **"프로젝트 폴더 열기"** 버튼을 눌러 프로젝트 루트를 연결하도록 안내합니다.
+3. 스캔한 에셋 목록과 `projectRoot`(프로젝트 루트 절대 경로)를 아래 스키마에 맞춰 `.redline/manifest.json`에 기록합니다.
+4. `.redline/workbench.html` 내부의 `<script id="redline-manifest" type="application/json">` 블록에도 동일한 매니페스트를 주입하되, **사용자가 폴더를 따로 열지 않고 HTML만 더블클릭해도 2D/3D 에셋과 4면도가 즉시 로드되도록** 각 에셋(권장 5MB 이하)에 Base64 `dataUrl`을 함께 주입합니다. (`manifest.json` 파일에는 `dataUrl`을 저장하지 않아 경량 상태를 유지합니다.)
+5. 사용자에게 `.redline/workbench.html`을 브라우저에서 바로 열어 확인하도록 안내합니다. (프로젝트 폴더 직접 저장까지 원할 때만 상단 **"프로젝트 폴더 열기"**로 폴더를 연결합니다.)
 
 ### 2단계: 사용자 마크업 요청 처리
 

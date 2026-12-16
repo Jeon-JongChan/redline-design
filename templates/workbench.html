@@ -294,6 +294,7 @@
   {
     "version": "1.0.0",
     "projectName": "redline-project",
+    "projectRoot": "",
     "updatedAt": "",
     "assets": [],
     "pendingRequests": []
@@ -666,6 +667,23 @@
     }
 
     /**
+     * Base64 Data URL을 Blob Object URL로 변환하는 유틸리티 함수 (file:// CORS 및 캔버스 오염 방지)
+     * @param {string} dataUrl data:...;base64,... 형식 문자열
+     * @returns {string|null}
+     */
+    function dataUrlToObjectUrl(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+      const [header, b64] = dataUrl.split(',');
+      if (!b64) return null;
+      const mimeMatch = header.match(/data:([^;]+)/);
+      const mime = mimeMatch ? mimeMatch[1] : 'application/octet-stream';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return URL.createObjectURL(new Blob([bytes], { type: mime }));
+    }
+
+    /**
      * 단일 진실 공급원(SPM): 프로젝트 폴더 핸들, 에셋 목록, 선택 상태, Manifest를 중앙 관리하는 스토어 클래스
      */
     class WorkbenchStore {
@@ -689,22 +707,37 @@
           return {
             version: parsed.version || '1.0.0',
             projectName: parsed.projectName || 'redline-project',
+            projectRoot: parsed.projectRoot || '',
             updatedAt: parsed.updatedAt || '',
             assets: Array.isArray(parsed.assets) ? parsed.assets : [],
             pendingRequests: Array.isArray(parsed.pendingRequests) ? parsed.pendingRequests : [],
           };
         } catch {
-          return { version: '1.0.0', projectName: 'redline-project', updatedAt: '', assets: [], pendingRequests: [] };
+          return { version: '1.0.0', projectName: 'redline-project', projectRoot: '', updatedAt: '', assets: [], pendingRequests: [] };
         }
       }
 
       /**
-       * 매니페스트의 에셋 목록을 내부 맵으로 적재하는 메서드
+       * 매니페스트의 에셋 목록을 내부 맵으로 적재하고, 에이전트가 주입한 dataUrl 및 레퍼런스를 즉시 연결하는 메서드
        */
       hydrateFromManifest() {
         for (const a of this.manifest.assets) {
           if (!a.id) a.id = a.path || slugify(a.name);
-          this.assetMap.set(a.id, { asset: a });
+          const objectUrl = a.dataUrl ? dataUrlToObjectUrl(a.dataUrl) : undefined;
+          // manifest.json 저장 시 Base64 비대화를 막기 위해 메타데이터 객체에서는 dataUrl 제거
+          const cleanAsset = { ...a };
+          delete cleanAsset.dataUrl;
+          this.assetMap.set(a.id, { asset: cleanAsset, objectUrl });
+        }
+
+        // 에이전트가 주입한 3D 에셋의 referencePath를 2D 에셋의 objectUrl과 자동 매칭
+        for (const entry of this.assetMap.values()) {
+          if (entry.asset.type === '3d' && entry.asset.referencePath) {
+            const refEntry = this.assetMap.get(entry.asset.referencePath);
+            if (refEntry?.objectUrl) {
+              entry.refUrl = refEntry.objectUrl;
+            }
+          }
         }
       }
 
@@ -1554,6 +1587,15 @@
       store.selectedId = id;
       renderAssetList();
 
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
+
       const { asset, objectUrl, refUrl } = entry;
       document.getElementById('metaStatus').value = asset.status || 'draft';
       document.getElementById('metaBlendPath').value = asset.blender?.blend_path || '';
@@ -1644,6 +1686,15 @@
         lastId = id;
       }
       renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
       if (lastId) selectAsset(lastId);
     }
 
@@ -1659,6 +1710,15 @@
         document.getElementById('folderStatus').textContent = `연결됨: ${store.dirHandle.name}`;
         await store.scanDirectory();
         renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
         showToast(`프로젝트 폴더 연결 완료 (${store.assetMap.size}개 에셋 발견)`);
       } catch (err) {
         if (err.name !== 'AbortError') showToast(`폴더 열기 오류: ${err.message}`);
@@ -1669,6 +1729,15 @@
       if (!store.dirHandle) return showToast('먼저 프로젝트 폴더를 열어주세요.');
       await store.scanDirectory();
       renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
       showToast('프로젝트 에셋 목록을 갱신했습니다.');
     });
 
@@ -1711,6 +1780,15 @@
       sel.asset.blender.target_engine = document.getElementById('metaTargetEngine').value;
       store.syncManifestAssets();
       renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
     };
     document.getElementById('metaStatus').addEventListener('change', syncSelectedMeta);
     document.getElementById('metaBlendPath').addEventListener('change', syncSelectedMeta);
@@ -1820,6 +1898,7 @@
       const requestMeta = {
         id: reqId,
         createdAt: new Date().toISOString(),
+        projectRoot: store.manifest.projectRoot || '',
         kind,
         targetAsset: sel ? sel.asset.path : null,
         prompt: promptText,
@@ -1844,6 +1923,15 @@
         store.syncManifestAssets();
         await store.writeProjectFile(['.redline', 'manifest.json'], JSON.stringify(store.manifest, null, 2));
         renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
 
         const agentCmd = `.redline/requests/${reqId}/request.json 과 composite.png 를 읽고 에셋을 수정/생성해줘.`;
         navigator.clipboard?.writeText(agentCmd).catch(() => {});
@@ -1970,6 +2058,15 @@
     });
 
     renderAssetList();
+
+    // 에이전트가 projectRoot와 에셋을 미리 주입한 경우 상단 경로 표시 및 첫 에셋 자동 로드
+    if (store.manifest.projectRoot) {
+      document.getElementById('folderStatus').textContent = `프로젝트: ${store.manifest.projectRoot}`;
+    }
+    const firstId = store.assetMap.keys().next().value;
+    if (firstId && store.assetMap.get(firstId)?.objectUrl) {
+      selectAsset(firstId);
+    }
   </script>
 </body>
 </html>
