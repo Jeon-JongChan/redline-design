@@ -7,7 +7,7 @@ Thumbs.db
 # Local docs & test tools (keep local only)
 .docs/
 .tools/
-SKILL.md.ko
+SKILL.ko.md
 
 # Runtime / Local workbench outputs (user projects)
 .redline/requests/
