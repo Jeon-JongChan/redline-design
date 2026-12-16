@@ -4,6 +4,10 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Local docs & test tools (keep local only)
+.docs/
+.tools/
+
 # Runtime / Local workbench outputs (user projects)
 .redline/requests/
 .redline/exports/
