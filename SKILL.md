@@ -28,7 +28,7 @@ Visual red-pen feedback loop between user and AI agent using a zero-server singl
 ### Mode A — Create From Scratch (`mode: "create"`)
 For brand-new concepts/characters/worlds with no existing target asset:
 1. Copy `templates/workbench.html` -> `<project-root>/.redline/workbench.html`.
-2. Set `mode: "create"` and `projectRoot: "<abs-path>"` in `<script id="redline-manifest" type="application/json">`.
+2. Set `lang: "<user-lang>"` (`"en"`, `"ko"`, `"ja"`, `"zh"`), `mode: "create"`, and `projectRoot: "<abs-path>"` in `<script id="redline-manifest" type="application/json">`.
 3. Do not force-bind unrelated assets; opens directly on a blank 2D canvas.
 
 ### Mode B — Edit / Refine / Replace (`mode: "edit"`)
@@ -36,7 +36,7 @@ For modifying, polishing, or replacing existing assets:
 1. Scan `<project-root>` for 2D (`.png`, `.jpg`, `.jpeg`, `.webp`) and 3D (`.glb`, `.gltf`, `.obj`), skipping `.git`, `node_modules`, `.redline`, `Library`, `Temp`.
 2. **If the target asset exists only in code/procedural scripts with no standalone file, export/generate a `.obj`, `.glb`, or `.png` snapshot first.**
 3. Copy `templates/workbench.html` -> `<project-root>/.redline/workbench.html` and inject into `<script id="redline-manifest" type="application/json">`:
-   - `mode: "edit"`, `projectRoot`, `initialAssetId` (primary target asset `id`).
+   - `lang: "<user-lang>"` (`"en"`, `"ko"`, `"ja"`, `"zh"`), `mode: "edit"`, `projectRoot`, `initialAssetId` (primary target asset `id`).
    - `assets[]` with `id`, `name`, `path`, `type` (`"2d"` | `"3d"`), `referencePath`, `status`, `blender: { blend_path, target_engine, revision_history }`.
    - `dataUrl` (Base64 data URL) per asset <= 5 MB so opening `.redline/workbench.html` directly loads 2D images, 3D models, and auto 4-view sheets with zero folder picking or `file://` CORS errors.
 4. Write the same manifest **without `dataUrl`** to `<project-root>/.redline/manifest.json`.
