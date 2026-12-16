@@ -1,0 +1,16 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Runtime / Local workbench outputs (user projects)
+.redline/requests/
+.redline/exports/
+*.tmp
+*.log
+
+# Node / Python caches (if any tools run)
+__pycache__/
+*.pyc
+node_modules/
